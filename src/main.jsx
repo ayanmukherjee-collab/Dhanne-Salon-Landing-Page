@@ -436,11 +436,6 @@ function Footer({ footerRef }) {
         </div>
         <div className="footer-card-bottom">
           <span className="footer-copy">© Dhanne's professional unisex salon &amp; spa <span className="asset-note"> · Concept imagery shown</span></span>
-          <a className="footer-message" href={bookingPath()} aria-label="Book now at Dhanne's salon">
-            <span className="footer-message-logo" aria-hidden="true">D.</span>
-            <span className="footer-message-label">Book now</span>
-            <span className="footer-message-arrow" aria-hidden="true">↗</span>
-          </a>
         </div>
       </Reveal>
     </footer>
