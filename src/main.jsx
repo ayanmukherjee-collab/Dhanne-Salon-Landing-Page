@@ -172,6 +172,7 @@ function Brand({ footer = false, homeHref = "/" }) {
 
 function Header({ bookingPage = false, footerVisible = false }) {
   const reduceMotion = useReducedMotion();
+  const isContact = bookingPage || footerVisible;
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
   useEffect(() => {
@@ -196,16 +197,16 @@ function Header({ bookingPage = false, footerVisible = false }) {
           <a href={bookingPage ? `${appBase}#bridal` : "#bridal"} onClick={closeMenu}>Bridal</a>
           <a href={bookingPage ? `${appBase}#visit` : "#visit"} onClick={closeMenu}>Find us</a>
         </nav>
-        <motion.a className="button button-small button-dark nav-book" href={footerVisible ? contactUrl : (bookingPage ? "#booking-form" : bookingPath())} target={footerVisible ? "_blank" : undefined} rel={footerVisible ? "noreferrer" : undefined} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} transition={{ type: "spring", stiffness: 420, damping: 24 }}>
+        <motion.a className="button button-small button-dark nav-book" href={isContact ? contactUrl : bookingPath()} target={isContact ? "_blank" : undefined} rel={isContact ? "noreferrer" : undefined} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} transition={{ type: "spring", stiffness: 420, damping: 24 }}>
           <AnimatePresence mode="wait" initial={false}>
             <motion.span
               className="nav-book-label"
-              key={footerVisible ? "contact" : "book"}
+              key={isContact ? "contact" : "book"}
               initial={reduceMotion ? false : { opacity: 0, y: 5, filter: "blur(3px)" }}
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -4, filter: "blur(2px)" }}
               transition={{ duration: reduceMotion ? 0 : 0.2, ease: easeOut }}
-            >{footerVisible ? "Contact" : "Book now"}</motion.span>
+            >{isContact ? "Contact" : "Book now"}</motion.span>
           </AnimatePresence>
           <span aria-hidden="true">↗</span>
         </motion.a>
