@@ -628,8 +628,10 @@ h1 { max-width: 680px; font-size: clamp(59px, 7.35vw, 104px); letter-spacing: -.
   border-top: 1px solid var(--line);
 }
 .footer-copy { color: #756e64; font-size: 9px; }
-.footer-message { display: inline-flex; align-items: center; gap: 10px; color: var(--accent-deep); font-size: 11px; font-weight: 700; }
-.footer-message span { font-size: 16px; font-weight: 400; }
+.footer-message { display: inline-flex; align-items: center; gap: 9px; color: var(--accent-deep); font-size: 11px; font-weight: 700; }
+.footer-message-logo { color: var(--accent); font-family: var(--display); font-size: 25px; font-style: italic; line-height: .8; letter-spacing: -.06em; }
+.footer-message-label { font-size: 11px; }
+.footer-message-arrow { font-size: 16px; font-weight: 400; }
 @media (max-width: 720px) {
   .hero-ornament { top: 30%; right: -10%; width: 72%; opacity: .12; }
   .bridal-copy { background-position: right 4px bottom 8px; background-size: 64px 64px; }
