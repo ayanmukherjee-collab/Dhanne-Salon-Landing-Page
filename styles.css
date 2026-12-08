@@ -438,6 +438,7 @@ body { font-size: 17px; }
 .hero-visual figcaption { display: none; }
 h1 { max-width: 680px; font-size: clamp(59px, 7.35vw, 104px); letter-spacing: -.075em; }
 .nav-book { white-space: nowrap; }
+.nav-book .nav-book-label { font-size: inherit; font-weight: inherit; line-height: inherit; }
 @media (max-width: 720px) {
   h1 { max-width: 450px; font-size: clamp(56px, 14.5vw, 82px); }
 }

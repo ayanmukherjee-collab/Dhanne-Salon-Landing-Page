@@ -6,14 +6,20 @@ import {
   motion,
   useMotionValue,
   useReducedMotion,
+  useInView,
   useScroll,
   useSpring,
 } from "motion/react";
 import "../styles.css";
 
+const bookingRoute = /\/booking\/?$/.test(window.location.pathname);
+const appBase = bookingRoute
+  ? window.location.pathname.replace(/booking\/?$/, "")
+  : window.location.pathname.replace(/[^/]*$/, "");
 const bookingUrl = "https://wa.me/919090535119?text=";
 const serviceAsk = `${bookingUrl}${encodeURIComponent("Hi, I'd like to ask about services at Dhanne's salon.")}`;
-const bookingPath = (serviceId) => serviceId ? `/booking/?service=${encodeURIComponent(serviceId)}` : "/booking/";
+const contactUrl = `${bookingUrl}${encodeURIComponent("Hi, I'd like to get in touch with Dhanne's salon.")}`;
+const bookingPath = (serviceId) => `${appBase}booking/${serviceId ? `?service=${encodeURIComponent(serviceId)}` : ""}`;
 
 const services = [
   {
@@ -164,7 +170,8 @@ function Brand({ footer = false, homeHref = "/" }) {
   );
 }
 
-function Header({ bookingPage = false }) {
+function Header({ bookingPage = false, footerVisible = false }) {
+  const reduceMotion = useReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
   useEffect(() => {
@@ -178,19 +185,29 @@ function Header({ bookingPage = false }) {
     <>
       <div className="topline"><span>BHUBANESWAR, ODISHA</span><span>OPEN DAILY · 9:00 AM—9:00 PM</span><span>HAIR · SKIN · BEAUTY</span></div>
       <header className="site-header">
-        <Brand homeHref={bookingPage ? "/" : "/#top"} />
+        <Brand homeHref={bookingPage ? appBase : `${appBase}#top`} />
         <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="primary-nav" onClick={() => setMenuOpen((open) => !open)}>
           <span className="menu-toggle-lines" aria-hidden="true" />
           <span className="sr-only">{menuOpen ? "Close menu" : "Open menu"}</span>
         </button>
         <nav className={`primary-nav${menuOpen ? " is-open" : ""}`} id="primary-nav" aria-label="Main navigation">
-          <a href={bookingPage ? "/#services" : "#services"} onClick={closeMenu}>Services</a>
-          <a href={bookingPage ? "/#the-salon" : "#the-salon"} onClick={closeMenu}>Our salon</a>
-          <a href={bookingPage ? "/#bridal" : "#bridal"} onClick={closeMenu}>Bridal</a>
-          <a href={bookingPage ? "/#visit" : "#visit"} onClick={closeMenu}>Find us</a>
+          <a href={bookingPage ? `${appBase}#services` : "#services"} onClick={closeMenu}>Services</a>
+          <a href={bookingPage ? `${appBase}#the-salon` : "#the-salon"} onClick={closeMenu}>Our salon</a>
+          <a href={bookingPage ? `${appBase}#bridal` : "#bridal"} onClick={closeMenu}>Bridal</a>
+          <a href={bookingPage ? `${appBase}#visit` : "#visit"} onClick={closeMenu}>Find us</a>
         </nav>
-        <motion.a className="button button-small button-dark nav-book" href={bookingPage ? "#booking-form" : bookingPath()} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} transition={{ type: "spring", stiffness: 420, damping: 24 }}>
-          Book now <span aria-hidden="true">↗</span>
+        <motion.a className="button button-small button-dark nav-book" href={footerVisible ? contactUrl : (bookingPage ? "#booking-form" : bookingPath())} target={footerVisible ? "_blank" : undefined} rel={footerVisible ? "noreferrer" : undefined} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} transition={{ type: "spring", stiffness: 420, damping: 24 }}>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              className="nav-book-label"
+              key={footerVisible ? "contact" : "book"}
+              initial={reduceMotion ? false : { opacity: 0, y: 5, filter: "blur(3px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -4, filter: "blur(2px)" }}
+              transition={{ duration: reduceMotion ? 0 : 0.2, ease: easeOut }}
+            >{footerVisible ? "Contact" : "Book now"}</motion.span>
+          </AnimatePresence>
+          <span aria-hidden="true">↗</span>
         </motion.a>
       </header>
     </>
@@ -230,7 +247,7 @@ function Hero() {
         <StaggeredHeading as="h1" id="hero-title" trigger="load">Hair, skin<br />&amp; beauty in<br /><em>Bhubaneswar.</em></StaggeredHeading>
         <p className="hero-description">Hair, skin, nails and bridal styling for everyday care and special occasions.</p>
         <div className="hero-actions">
-          <motion.a className="button button-dark" href={bookingPath()} whileHover={{ y: -3 }} whileTap={{ scale: 0.98 }} transition={{ type: "spring", stiffness: 380, damping: 24 }}>Book now <span aria-hidden="true">↗</span></motion.a>
+          <motion.a className="button button-dark" href={contactUrl} target="_blank" rel="noreferrer" whileHover={{ y: -3 }} whileTap={{ scale: 0.98 }} transition={{ type: "spring", stiffness: 380, damping: 24 }}>Contact <span aria-hidden="true">↗</span></motion.a>
           <a className="text-link" href="#services">Discover our services <span aria-hidden="true">↓</span></a>
         </div>
         <div className="hero-proof"><span className="proof-stars" aria-label="Rated 4.9 out of 5">★★★★★</span><span><strong>4.9 on Google</strong><br />From 1,400+ reviews</span></div>
@@ -403,9 +420,9 @@ function Visit() {
   );
 }
 
-function Footer() {
+function Footer({ footerRef }) {
   return (
-    <footer className="site-footer">
+    <footer className="site-footer" ref={footerRef}>
       <Reveal className="footer-card">
         <div className="footer-card-brand">
           <Brand footer />
@@ -876,6 +893,8 @@ function BookingPage() {
 
 function App() {
   const reduceMotion = useReducedMotion();
+  const footerRef = useRef(null);
+  const footerVisible = useInView(footerRef, { amount: 0.12 });
   const ctaGroup = {
     hidden: {},
     visible: { transition: { staggerChildren: 0.12, delayChildren: 0.04 } },
@@ -889,9 +908,9 @@ function App() {
       <a className="skip-link" href="#main">Skip to content</a>
       <ScrollProgress />
       {(() => {
-        const bookingPage = window.location.pathname.replace(/\/+$/, "") === "/booking";
+        const bookingPage = window.location.pathname.replace(/\/+$/, "") === `${appBase}booking`.replace(/\/+$/, "");
         return <>
-          <Header bookingPage={bookingPage} />
+          <Header bookingPage={bookingPage} footerVisible={footerVisible} />
           <main id="main">
             {bookingPage ? <BookingPage /> : <>
               <Hero />
@@ -915,7 +934,7 @@ function App() {
               </motion.section>
             </>}
           </main>
-          <Footer />
+          <Footer footerRef={footerRef} />
         </>;
       })()}
     </MotionConfig>
